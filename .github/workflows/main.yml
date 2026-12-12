@@ -1,8 +1,11 @@
-name: Build ItemLens (All Fabric Versions)
+name: Build & Release ItemLens (All Fabric Versions)
 
 on:
   push:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -60,3 +63,24 @@ jobs:
           path: |
             build_src/itemlens-fabric-${{ matrix.mc }}/build/libs/*.jar
             !build_src/itemlens-fabric-${{ matrix.mc }}/build/libs/*-sources.jar
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all built JARs
+        uses: actions/download-artifact@v4
+        with:
+          path: release_jars
+          merge-multiple: true
+
+      - name: Create Release with JARs
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: ItemLens v1.0.${{ github.run_number }} (Fabric 全版本)
+          files: release_jars/*.jar
+          make_latest: true
+          generate_release_notes: true
