@@ -45,6 +45,9 @@
 **打开箱子自动绿框标出目标格子（潜影盒也能直接定位）**
 <img width="794" height="857" alt="image" src="https://github.com/user-attachments/assets/89c2e675-a653-45bf-b052-40034d8cbf01" />
 
+**支持在容器中直接搜索，支持搜索附魔书的词条，**
+<img width="585" height="784" alt="image" src="https://github.com/user-attachments/assets/41fbc679-8c86-4cbf-bb3b-5cd3c203cceb" />
+
 ## ✨ 核心特性
 
 - **现代暗色毛玻璃控制台**：Spotlight 风格四标签面板（**搜索 / 清单 / 体检 / 设置**），自定义扁平圆角控件、悬停完整详情卡、千分位数量徽章与细滚动条。
