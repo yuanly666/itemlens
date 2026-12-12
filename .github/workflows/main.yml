@@ -1,4 +1,4 @@
-name: Build ItemLens (Fabric 26.3)
+name: Build ItemLens (All Fabric Versions)
 
 on:
   push:
@@ -6,33 +6,57 @@ on:
 
 jobs:
   build:
+    name: Fabric ${{ matrix.mc }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mc: "1.20.1"
+            java: "17"
+            gradle: "8.12"
+          - mc: "1.21.1"
+            java: "21"
+            gradle: "8.12"
+          - mc: "1.21.4"
+            java: "21"
+            gradle: "8.12"
+          - mc: "1.21.11"
+            java: "21"
+            gradle: "9.2.1"
+          - mc: "26.1"
+            java: "25"
+            gradle: "9.4.0"
+          - mc: "26.3"
+            java: "25"
+            gradle: "9.7.0"
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Java 25
+      - name: Setup Java ${{ matrix.java }}
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: ${{ matrix.java }}
 
-      - name: Setup Gradle 9.7.0
+      - name: Setup Gradle ${{ matrix.gradle }}
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.7.0'
+          gradle-version: ${{ matrix.gradle }}
 
-      - name: Build Mod JAR
+      - name: Unzip and build JAR
         run: |
-          rm -rf build_src
-          unzip -o itemlens-fabric-26.3.zip -d build_src
-          cd build_src/itemlens-fabric-26.3
+          mkdir -p build_src
+          unzip -o itemlens-fabric-all-versions.zip "itemlens-fabric-${{ matrix.mc }}/*" -d build_src
+          cd "build_src/itemlens-fabric-${{ matrix.mc }}"
           gradle build --no-daemon
 
-      - name: Upload Compiled JAR
+      - name: Upload JAR artifact
         uses: actions/upload-artifact@v4
         with:
-          name: itemlens-26.3-fabric-jar
+          name: itemlens-${{ matrix.mc }}-fabric-jar
           path: |
-            build_src/itemlens-fabric-26.3/build/libs/*.jar
-            !build_src/itemlens-fabric-26.3/build/libs/*-sources.jar
+            build_src/itemlens-fabric-${{ matrix.mc }}/build/libs/*.jar
+            !build_src/itemlens-fabric-${{ matrix.mc }}/build/libs/*-sources.jar
