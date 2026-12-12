@@ -45,8 +45,15 @@
 **打开箱子自动绿框标出目标格子（潜影盒也能直接定位）**
 <img width="794" height="857" alt="image" src="https://github.com/user-attachments/assets/89c2e675-a653-45bf-b052-40034d8cbf01" />
 
-**支持在容器中直接搜索，支持搜索附魔书的词条，**
+**支持在容器中直接搜索，支持搜索附魔书的词条**
+
 <img width="585" height="784" alt="image" src="https://github.com/user-attachments/assets/41fbc679-8c86-4cbf-bb3b-5cd3c203cceb" />
+
+
+https://github.com/user-attachments/assets/8d0facfd-e933-4544-9c38-c2ae31aa7fba
+
+
+
 
 ## ✨ 核心特性
 
