@@ -1,19 +1,35 @@
 <div align="center">
 
-<img src="assets/banner.png" alt="ItemLens Banner" width="100%" />
+<img src="assets/banner.svg" alt="ItemLens Banner" width="100%" />
 
-# 灵镜 · ItemLens (IL)
+<br />
+<br />
 
-**现代暗色毛玻璃风格的《我的世界》智能物品搜索与仓库管理客户端模组**
+<a href="https://github.com/Yuanly666/ItemLens/releases/latest">
+  <img src="https://img.shields.io/github/v/release/Yuanly666/ItemLens?style=for-the-badge&color=10b981&label=Release" alt="Latest Release" />
+</a>
+<a href="https://github.com/Yuanly666/ItemLens/releases">
+  <img src="https://img.shields.io/github/downloads/Yuanly666/ItemLens/total?style=for-the-badge&color=38bdf8&label=Downloads" alt="Downloads" />
+</a>
+<a href="https://github.com/Yuanly666/ItemLens/actions">
+  <img src="https://img.shields.io/github/actions/workflow/status/Yuanly666/ItemLens/main.yml?style=for-the-badge&label=Build" alt="Build Status" />
+</a>
+<a href="https://github.com/Yuanly666/ItemLens/releases">
+  <img src="https://img.shields.io/badge/Minecraft-1.20.1%20--%2026.3-22c55e?style=for-the-badge" alt="Minecraft Versions" />
+</a>
+<a href="https://fabricmc.net/">
+  <img src="https://img.shields.io/badge/Loader-Fabric-dbd0b4?style=for-the-badge" alt="Fabric" />
+</a>
+<a href="LICENSE">
+  <img src="https://img.shields.io/badge/License-MIT-a78bfa?style=for-the-badge" alt="MIT License" />
+</a>
 
-[[https://img.shields.io/github/v/release/Yuanly666/ItemLens?style=for-the-badge&color=10b981&label=最新版本]](https://github.com/Yuanly666/ItemLens/releases/latest)
-[[https://img.shields.io/github/downloads/Yuanly666/ItemLens/total?style=for-the-badge&color=38bdf8&label=总下载量]](https://github.com/Yuanly666/ItemLens/releases)
-[[https://img.shields.io/github/actions/workflow/status/Yuanly666/ItemLens/main.yml?style=for-the-badge&label=全版本构建]](https://github.com/Yuanly666/ItemLens/actions)
-[[https://img.shields.io/badge/Minecraft-1.20.1%20~%2026.3-22c55e?style=for-the-badge]](https://github.com/Yuanly666/ItemLens/releases)
-[[https://img.shields.io/badge/Loader-Fabric-dbd0b4?style=for-the-badge]](https://fabricmc.net/)
-[[https://img.shields.io/badge/License-MIT-a78bfa?style=for-the-badge]](LICENSE)
-
-[**一键下载最新版本**](https://github.com/Yuanly666/ItemLens/releases/latest) · [**功能特性**](#-核心特性) · [**快捷键与指令**](#-操作指南) · [**支持版本**](#-版本支持矩阵)
+<p>
+  <a href="https://github.com/Yuanly666/ItemLens/releases/latest"><b>一键下载最新版本</b></a> ·
+  <a href="#-核心特性"><b>核心特性</b></a> ·
+  <a href="#-操作指南"><b>操作指南</b></a> ·
+  <a href="#-版本支持矩阵"><b>支持版本</b></a>
+</p>
 
 </div>
 
@@ -25,11 +41,6 @@
 - **箱内呼吸聚光灯搜索**：打开任意容器自带顶部搜索条，匹配槽位呈现通透翡翠呼吸光框与四角锁定角标，无关物品柔和压暗，装有目标物品的潜影盒自动亮灯。
 - **备料清单 & 仓库体检**：实时对照全图库存计算建筑/合成材料缺口；自动揪出散落在 3 个以上箱子里的零散物品并支持一键清理空箱记录。
 - **纯客户端高性能存储**：`128×128` 区域分片 GZIP 压缩 + 有界 LRU 内存缓存 + 异步原子落盘，严格按「账号 / 服务器 / 子服指纹 / 维度」四级隔离，多人服完全安全。
-
-## 📸 实机预览
-
-<!-- 上传你的游戏截图到 assets/ui.png 和 assets/highlight.png 后取消下面两行注释 -->
-<!-- <p align="center"><img src="assets/ui.png" width="49%" /> <img src="assets/highlight.png" width="49%" /></p> -->
 
 ## ⌨️ 操作指南
 
@@ -46,7 +57,7 @@
 
 ## 📦 版本支持矩阵
 
-前往右侧 [**Releases**](https://github.com/Yuanly666/ItemLens/releases/latest) 页面，下载对应游戏版本的 `.jar` 并与对应版本的 **Fabric API** 一同放入 `mods` 文件夹即可：
+前往右侧 <a href="https://github.com/Yuanly666/ItemLens/releases/latest"><b>Releases</b></a> 页面，下载对应游戏版本的 `.jar` 并与对应版本的 **Fabric API** 一同放入 `mods` 文件夹即可：
 
 | Minecraft 版本 | 加载器 | Java 要求 | 构建状态 |
 | :---: | :---: | :---: | :---: |
