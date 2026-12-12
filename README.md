@@ -32,6 +32,18 @@
 </p>
 
 </div>
+## 📸 实机效果
+
+**按 `K` 一键搜索全仓库，查看总库存与所在箱子**
+<img width="1920" height="1001" alt="image" src="https://github.com/user-attachments/assets/55cf49bf-eea6-4b1a-872b-976e1a185185" />
+
+
+**点击箱子隔墙高亮 + 顶部罗盘导航指路**
+<img width="1920" height="1001" alt="image" src="https://github.com/user-attachments/assets/126a1577-2308-4318-97c9-d01950e5f786" />
+
+
+**打开箱子自动绿框标出目标格子（潜影盒也能直接定位）**
+<img width="794" height="857" alt="image" src="https://github.com/user-attachments/assets/89c2e675-a653-45bf-b052-40034d8cbf01" />
 
 ## ✨ 核心特性
 
