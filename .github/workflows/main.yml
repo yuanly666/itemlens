@@ -60,18 +60,41 @@ jobs:
         with:
           gradle-version: ${{ matrix.gradle }}
 
-      - name: Build Fabric ${{ matrix.mc }}
-        working-directory: ${{ matrix.dir }}
-        run: gradle build --no-daemon
+      - name: Locate & Build Fabric ${{ matrix.mc }}
+        shell: bash
+        run: |
+          set -e
+          TARGET="${{ matrix.dir }}"
+          if [ ! -f "$TARGET/build.gradle" ]; then
+            for z in *.zip; do
+              [ -f "$z" ] || continue
+              unzip -qo "$z" || true
+            done
+          fi
+          FOUND=$(find . -maxdepth 4 -type f -path "*/$TARGET/build.gradle" | head -n 1)
+          if [ -z "$FOUND" ]; then
+            echo "未找到 $TARGET/build.gradle，当前仓库文件列表："
+            ls -la
+            exit 1
+          fi
+          WORKDIR=$(dirname "$FOUND")
+          echo "找到构建目录：$WORKDIR"
+          cd "$WORKDIR"
+          gradle build --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/built-jars"
+          for f in build/libs/*.jar; do
+            case "$f" in
+              *-sources.jar|*-dev.jar) continue ;;
+              *) cp "$f" "$GITHUB_WORKSPACE/built-jars/" ;;
+            esac
+          done
+          ls -la "$GITHUB_WORKSPACE/built-jars"
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: itemlens-fabric-${{ matrix.mc }}
-          path: |
-            ${{ matrix.dir }}/build/libs/*.jar
-            !${{ matrix.dir }}/build/libs/*-sources.jar
-            !${{ matrix.dir }}/build/libs/*-dev.jar
+          path: built-jars/*.jar
 
   release:
     name: Publish GitHub Release
