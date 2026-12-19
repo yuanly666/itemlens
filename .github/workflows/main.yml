@@ -99,6 +99,8 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: build
+    # 严格限制：仅当全部 7 个版本都构建成功时才发布 Release
+    if: ${{ needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - name: Download all JARs
@@ -107,10 +109,33 @@ jobs:
           path: release-jars
           merge-multiple: true
 
+      - name: Verify all 7 JARs exist
+        shell: bash
+        run: |
+          COUNT=$(ls -1 release-jars/*.jar 2>/dev/null | wc -l)
+          echo "已收集到 $COUNT 个构建产物："
+          ls -lh release-jars/*.jar
+          if [ "$COUNT" -lt 7 ]; then
+            echo "构建产物数量不足（期望 7 个，实际 $COUNT 个），中止发布！"
+            exit 1
+          fi
+
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: ItemLens v1.0.${{ github.run_number }} (Fabric 1.20.1 ~ 26.3)
           make_latest: true
+          generate_release_notes: true
+          body: |
+            ## ✨ 本次更新说明
+            - **通用多模组容器兼容**：全面兼容 Iron Chests、Expanded Storage、Sophisticated Storage、Reinforced Chests/Barrels、Storage Drawers、Multi-Page Chest 等各类模组箱子/木桶/抽屉，不再局限于原版 `Container` 接口。
+            - **多页箱子按页自动合并**：浏览多页箱子时自动按页快照合并、不覆盖前页，重访某页自动刷新最新内容，并支持按 `第X页` 检索；同坐标翻页重开界面自动保留箱内搜索词。
+            - **收纳袋 & 模组储物袋展开**：新增支持原版收纳袋（Bundle）及常见模组背包/储物袋的内部穿透搜索。
+            - **超高/滚动模组界面适配**：超大箱子自动将搜索条停靠右上角避免遮挡翻页按钮，高亮渲染自动跳过滚动隐藏槽位并避开创造模式背包。
+
+            ## 📦 下载与安装（100% 纯客户端，服务器免装）
+            1. 先安装对应 MC 版本的 **Fabric Loader** 与 **Fabric API**。
+            2. 在下方 **Assets** 中下载对应游戏版本的 `.jar`（已同步构建 `1.20.1` / `1.21.1` / `1.21.4` / `1.21.11` / `26.1` / `26.2` / `26.3` 共 7 个版本）。
+            3. 将 `.jar` 放入 `.minecraft/mods` 文件夹启动游戏，按 **`K`** 打开灵镜控制台即可使用。
           files: release-jars/*.jar
