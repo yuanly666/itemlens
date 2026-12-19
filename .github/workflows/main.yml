@@ -2,7 +2,7 @@ name: 构建和发布 ItemLens（所有 Fabric 版本）
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
 permissions:
@@ -46,96 +46,100 @@ jobs:
             gradle: "9.7.0"
 
     steps:
-      - name: Checkout
+      - name: 检出仓库代码
         uses: actions/checkout@v4
 
-      - name: Setup Java ${{ matrix.java }}
-        uses: actions/setup-java@v5
-        with:
-          java-version: ${{ matrix.java }}
-          distribution: temurin
+      - name: 解压最新源码包到干净目录
+        run: |
+          rm -rf /tmp/itemlens-build
+          mkdir -p /tmp/itemlens-build
+          if [ -f "itemlens-fabric-2.0-all-versions.zip" ]; then
+            ZIP_FILE="itemlens-fabric-2.0-all-versions.zip"
+          else
+            ZIP_FILE=$(ls -t *.zip 2>/dev/null | head -n 1 || true)
+          fi
 
-      - name: Setup Gradle ${{ matrix.gradle }}
+          if [ -n "$ZIP_FILE" ]; then
+            echo "使用压缩包: $ZIP_FILE"
+            unzip -qo "$ZIP_FILE" -d /tmp/itemlens-build
+            BUILD_DIR="/tmp/itemlens-build/${{ matrix.dir }}"
+          else
+            echo "未找到压缩包，使用仓库目录: ${{ matrix.dir }}"
+            BUILD_DIR="${{ matrix.dir }}"
+          fi
+
+          if [ ! -f "$BUILD_DIR/build.gradle" ]; then
+            echo "错误：未找到 $BUILD_DIR/build.gradle"
+            exit 1
+          fi
+          echo "BUILD_DIR=$BUILD_DIR" >> "$GITHUB_ENV"
+
+      - name: 配置 Java ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - name: 配置 Gradle ${{ matrix.gradle }}
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: ${{ matrix.gradle }}
 
-      - name: Locate & Build Fabric ${{ matrix.mc }}
-        shell: bash
-        run: |
-          set -e
-          TARGET="${{ matrix.dir }}"
-          if [ ! -f "$TARGET/build.gradle" ]; then
-            for z in *.zip; do
-              [ -f "$z" ] || continue
-              unzip -qo "$z" || true
-            done
-          fi
-          FOUND=$(find . -maxdepth 4 -type f -path "*/$TARGET/build.gradle" | head -n 1)
-          if [ -z "$FOUND" ]; then
-            echo "未找到 $TARGET/build.gradle，当前仓库文件列表："
-            ls -la
-            exit 1
-          fi
-          WORKDIR=$(dirname "$FOUND")
-          echo "找到构建目录：$WORKDIR"
-          cd "$WORKDIR"
-          gradle build --no-daemon
-          mkdir -p "$GITHUB_WORKSPACE/built-jars"
-          for f in build/libs/*.jar; do
-            case "$f" in
-              *-sources.jar|*-dev.jar) continue ;;
-              *) cp "$f" "$GITHUB_WORKSPACE/built-jars/" ;;
-            esac
-          done
-          ls -la "$GITHUB_WORKSPACE/built-jars"
+      - name: 编译 Mod (Fabric ${{ matrix.mc }})
+        working-directory: ${{ env.BUILD_DIR }}
+        run: gradle build --no-daemon
 
-      - name: Upload JAR
+      - name: 上传构建产物
         uses: actions/upload-artifact@v4
         with:
           name: itemlens-fabric-${{ matrix.mc }}
-          path: built-jars/*.jar
+          path: |
+            ${{ env.BUILD_DIR }}/build/libs/*.jar
+            !${{ env.BUILD_DIR }}/build/libs/*-sources.jar
+            !${{ env.BUILD_DIR }}/build/libs/*-dev.jar
+          if-no-files-found: error
 
   release:
-    name: Publish GitHub Release
+    name: 发布 GitHub Release（仅全部成功时）
     needs: build
-    # 严格限制：仅当全部 7 个版本都构建成功时才发布 Release
-    if: ${{ needs.build.result == 'success' }}
+    if: needs.build.result == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Download all JARs
+      - name: 下载所有版本构建产物
         uses: actions/download-artifact@v4
         with:
           path: release-jars
           merge-multiple: true
 
-      - name: Verify all 7 JARs exist
-        shell: bash
+      - name: 校验 7 个版本产物完整性
         run: |
-          COUNT=$(ls -1 release-jars/*.jar 2>/dev/null | wc -l)
-          echo "已收集到 $COUNT 个构建产物："
-          ls -lh release-jars/*.jar
-          if [ "$COUNT" -lt 7 ]; then
-            echo "构建产物数量不足（期望 7 个，实际 $COUNT 个），中止发布！"
+          ls -la release-jars
+          COUNT=$(find release-jars -maxdepth 1 -name "*.jar" | wc -l)
+          echo "共检测到 $COUNT 个 JAR 文件"
+          if [ "$COUNT" -ne 7 ]; then
+            echo "错误：预期 7 个版本的 JAR，实际仅找到 $COUNT 个，取消发布！"
             exit 1
           fi
 
-      - name: Create Release
+      - name: 发布正式版 Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: ItemLens v1.0.${{ github.run_number }} (Fabric 1.20.1 ~ 26.3)
-          make_latest: true
+          tag_name: v2.0.${{ github.run_number }}
+          name: ItemLens (灵镜) v2.0.${{ github.run_number }} — 7版本全适配
+          files: release-jars/*.jar
           generate_release_notes: true
           body: |
-            ## ✨ 本次更新说明
-            - **通用多模组容器兼容**：全面兼容 Iron Chests、Expanded Storage、Sophisticated Storage、Reinforced Chests/Barrels、Storage Drawers、Multi-Page Chest 等各类模组箱子/木桶/抽屉，不再局限于原版 `Container` 接口。
-            - **多页箱子按页自动合并**：浏览多页箱子时自动按页快照合并、不覆盖前页，重访某页自动刷新最新内容，并支持按 `第X页` 检索；同坐标翻页重开界面自动保留箱内搜索词。
-            - **收纳袋 & 模组储物袋展开**：新增支持原版收纳袋（Bundle）及常见模组背包/储物袋的内部穿透搜索。
-            - **超高/滚动模组界面适配**：超大箱子自动将搜索条停靠右上角避免遮挡翻页按钮，高亮渲染自动跳过滚动隐藏槽位并避开创造模式背包。
+            ## ItemLens (灵镜) 2.0 更新说明
 
-            ## 📦 下载与安装（100% 纯客户端，服务器免装）
-            1. 先安装对应 MC 版本的 **Fabric Loader** 与 **Fabric API**。
-            2. 在下方 **Assets** 中下载对应游戏版本的 `.jar`（已同步构建 `1.20.1` / `1.21.1` / `1.21.4` / `1.21.11` / `26.1` / `26.2` / `26.3` 共 7 个版本）。
-            3. 将 `.jar` 放入 `.minecraft/mods` 文件夹启动游戏，按 **`K`** 打开灵镜控制台即可使用。
-          files: release-jars/*.jar
+            本次构建已通过全部 7 个 Fabric 版本（`1.20.1` / `1.21.1` / `1.21.4` / `1.21.11` / `26.1` / `26.2` / `26.3`）编译验证。
+
+            ### 核心新功能
+            - **背包一键归位亮灯**：按 `H` 键、输入 `/il restock` 或点击搜索页「归位」按钮，自动高亮附近已存放背包内对应物品的箱子（最多 24 个）。
+            - **准星悬浮箱内预览 HUD**：准星对准已记录容器时，直接浮窗预览箱内前 5 种高频物品图标与数量，无需贴展示框，可在设置中开关。
+            - **全物品收集进度看板 & 缺货雷达**：新增「全物品」标签页，实时统计生存可获取物品收集率，支持按「未收集 / 告急(<64) / 已收集」筛选并一键加入清单。
+            - **Litematica 投影清单一键导入**：在「清单」页点击「导入投影」或输入 `/il import`，自动解析剪贴板或最新投影材料表并汇入仓库清单。
+            - **多 Mod 容器与多页箱子兼容**：兼容铁箱子、精致存储、抽屉、多页箱子等主流存储 Mod，支持分页记忆、快速翻页保留搜索词与自适应搜索栏停靠。
+
+            ### 安装说明
+            1. 确保已安装对应版本的 **Fabric Loader** 与 **Fabric API**。
+            2. 从下方 Assets 下载对应 Minecraft 版本的 `.jar` 文件放入 `.minecraft/mods` 文件夹即可（纯客户端，联机服务器无需安装）。
